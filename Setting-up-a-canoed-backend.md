@@ -142,7 +142,53 @@ CREATE EXTENSION pgcrypto;
 Make a user canoed and change to that user.
 Get canoed from git: `git clone git@github.com:getcanoe/canoed.git`
 
-Make a systemd service for it, `/etc/systemd/system/devcanoed.service`:
+Add conf file `/home/canoed/canoed/canoed.conf`
+
+```
+{
+  "logging": {
+    "level": "debug"
+  },
+  "debug": true,
+  "server": {
+    "port": 8180
+  },
+  "rainode": {
+    "host": "[::1]",
+    "port": 7076
+  },
+  "postgres": {
+    "user": "canoe",
+    "host": "localhost",
+    "database": "canoe",
+    "password": "secretpassword1",
+    "port": 5432
+  },
+  "redis": {
+    "host": "localhost",
+    "port": 6379
+  },
+  "mqtt": {
+    "url": "tcp://localhost",
+    "options": {
+      "clientId": "canoed",
+      "username": "canoed",
+      "password": "secretpassword2"
+    },
+    "subacl": "[{\"pattern\": \"#\"}]",
+    "pubacl": "[{\"pattern\": \"#\"}]",
+    "block": {
+      "opts": {
+        "qos": 2,
+        "retain": false
+      }
+    }
+  }
+}
+```
+Run `canoed --initialize` to create proper tables in Postgres and add the MQTT user for canoed.
+
+Make a systemd service for it, `/etc/systemd/system/canoed.service`:
 ```
 [Unit]
 Description=Canoed
