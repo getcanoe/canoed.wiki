@@ -109,7 +109,8 @@ vmq_diversity.postgres.database = canoe
 As you can see we use MQTT over WSS and we use auth via postgres diversity plugin, not passwd.
 
 ## Nodejs
-```curl -sL https://deb.nodesource.com/setup_8.x -o nodesource_setup.sh
+```
+curl -sL https://deb.nodesource.com/setup_8.x -o nodesource_setup.sh
 sudo bash nodesource_setup.sh
 sudo apt-get install nodejs
 ```
