@@ -1,5 +1,8 @@
 These are notes on how to make a Canoe backend server, based on Ubuntu 16.04 LTS.
 
+This setup is for Canoe version 1.0.0. If you want for 0.3.7, you need to have VerneMQ serve WSS on port 1884 also.
+
+
 ## Nginx, Redis, Letsencrypt
 First we install a bunch of standard stuff, nginx, redis and letsencrypt.
 ```
@@ -32,7 +35,7 @@ server {
 
 	# VerneMQ proxy
 	location /mqtt {
-		proxy_pass https://localhost:1884;
+		proxy_pass http://localhost:1884;
 		proxy_http_version 1.1;
 		proxy_set_header Upgrade $http_upgrade;
 		proxy_set_header Connection "Upgrade";
@@ -71,26 +74,6 @@ sudo apt-get install python-certbot-nginx
 
 sudo certbot --nginx
 ```
-Then we install a post hook to copy renewed certs into VerneMQ, put this in `sudo nano /etc/letsencrypt/renewal-hooks/deploy/copyvernemq.sh`:
-```
-#!/bin/sh
-echo "Letsencrypt renewal hook running..."
-echo "RENEWED_DOMAINS=$RENEWED_DOMAINS"
-echo "RENEWED_LINEAGE=$RENEWED_LINEAGE"
-
-if grep --quiet "getcanoe.io" <<< "$RENEWED_DOMAINS"; then
-  > /etc/vernemq/chain.pem
-  > /etc/vernemq/cert.pem
-  > /etc/vernemq/privkey.pem
-  cat $RENEWED_LINEAGE/chain.pem > /etc/vernemq/chain.pem
-  cat $RENEWED_LINEAGE/cert.pem > /etc/vernemq/cert.pem
-  cat $RENEWED_LINEAGE/privkey.pem > /etc/vernemq/privkey.pem
-  systemctl restart vernemq
-  echo "VerneMQ keys updated and VerneMQ restarted"
-fi
-```
-
-Of course, change "getcanoe.io" to your own domain name. Another option is to directly refer to the pem files at their live locations, but then you need to give the vernemq user read access to the `/etc/letsencrypt/blabla`.
 
 ## VerneMQ
 ```
@@ -100,10 +83,7 @@ sudo dpkg -i vernemq_1.3.1-1_amd64.deb
 Add section at end of `/etc/vernemq/vernemq.conf`:
 
 ```
-listener.wss.cafile = /etc/vernemq/chain.pem
-listener.wss.certfile = /etc/vernemq/cert.pem
-listener.wss.keyfile = /etc/vernemq/privkey.pem
-listener.wss.default = 0.0.0.0:1884
+listener.ws.default = 127.0.0.1:1884
 plugins.vmq_passwd = off
 plugins.vmq_acl = off
 plugins.vmq_diversity = on
@@ -114,7 +94,7 @@ vmq_diversity.postgres.user = canoe
 vmq_diversity.postgres.password = secretpassword1
 vmq_diversity.postgres.database = canoe
 ```
-As you can see we use MQTT over WSS and we use auth via postgres diversity plugin, not passwd.
+As you can see we use MQTT over WS and we use auth via postgres diversity plugin, not passwd.
 
 ## Nodejs
 ```
