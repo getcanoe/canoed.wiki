@@ -1,6 +1,8 @@
 These are notes on how to make a Canoe backend server, based on Ubuntu 16.04 LTS.
 
-This setup is for Canoe version 1.0.0. If you want for 0.3.7, you need to have VerneMQ serve WSS on port 1884 also.
+This setup is for Canoe version 1.0.0 that relies on Nginx to be proxy in front of VerneMQ so that all traffic goes over port 443.
+
+NOTE: If you want for Canoe 0.3.7, you need to have VerneMQ serve WSS publically on port 1884 also. And if you want to serve Ben's wallet (he uses regular TCP right now) you also need the SSL listener added publically on port 1885.
 
 
 ## Nginx, Redis, Letsencrypt
