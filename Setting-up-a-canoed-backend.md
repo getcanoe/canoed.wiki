@@ -30,6 +30,14 @@ server {
 		try_files $uri $uri/ =404;
 	}
 
+	# VerneMQ proxy
+	location /mqtt {
+		proxy_pass https://localhost:1884;
+		proxy_http_version 1.1;
+		proxy_set_header Upgrade $http_upgrade;
+		proxy_set_header Connection "Upgrade";
+	}
+
 	location ~ /\. {
 		deny all;
 	}
