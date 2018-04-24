@@ -83,6 +83,7 @@ sudo dpkg -i vernemq_1.3.1-1_amd64.deb
 Add section at end of `/etc/vernemq/vernemq.conf`:
 
 ```
+listener.tcp.default = 127.0.0.1:1883
 listener.ws.default = 127.0.0.1:1884
 plugins.vmq_passwd = off
 plugins.vmq_acl = off
@@ -94,7 +95,7 @@ vmq_diversity.postgres.user = canoe
 vmq_diversity.postgres.password = secretpassword1
 vmq_diversity.postgres.database = canoe
 ```
-As you can see we use MQTT over WS and we use auth via postgres diversity plugin, not passwd.
+As you can see we use MQTT over WS, and also regular TCP for local use from canoed, and we use auth via postgres diversity plugin, not passwd.
 
 ## Nodejs
 ```
