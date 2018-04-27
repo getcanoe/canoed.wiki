@@ -15,6 +15,13 @@ net.ipv4.tcp_tw_recycle = 1
 net.ipv4.tcp_tw_reuse = 1
 ```
 
+We also want higher limits for open files, so we edit `/etc/security/limits.conf` and add: 
+```
+# Raise for both rai_node, canoed and vernemq
+canoed    -    nofile      65536
+vernemq   -    nofile      65536
+```
+
 ## Nginx, Redis, Letsencrypt
 First we install a bunch of standard stuff, nginx, redis and letsencrypt.
 ```
@@ -139,16 +146,34 @@ CREATE EXTENSION pgcrypto;
 \q
 ```
 # Nano node
-There are many guides on how to setup a node ([for example this](https://github.com/nanocurrency/raiblocks/wiki/Build-rai_node-samples)). The node has to do a callback to canoed. Change the following lines in `~/RaiBlocks/config.json`:
+Make a user canoed and change to that user. We run both the canoed daemon and the rai_node under this user.
+There are many guides on how to setup a node ([for example this](https://github.com/nanocurrency/raiblocks/wiki/Build-rai_node-samples)). The node has to do a callback to canoed. Change the following lines in `/home/canoed/RaiBlocks/config.json`:
 ```
         "callback_address": "127.0.0.1",
         "callback_port": "8180",
         "callback_target": "/callback",
 ```
+We like to run the node via systemd, so add `/etc/systemd/system/rai_node.service`:
+```
+[Unit]
+Description=Nano node service
+After=network.target
+
+[Service]
+User=canoed
+WorkingDirectory=/home/canoed
+LimitNOFILE=65536
+ExecStart=/home/canoed/rai_node --daemon
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+The above presumes you run it under the canoed user and that the binary is at `/home/canoed/rai_node`.
 
 # Canoed
-Make a user canoed and change to that user.
-Get canoed from git: `git clone git@github.com:getcanoe/canoed.git`
+Change to the canoed user and go to `/home/canoed`.
+Get the canoed daemon from git: `git clone git@github.com:getcanoe/canoed.git`
 
 Add conf file `/home/canoed/canoed/canoed.conf`
 
@@ -207,7 +232,7 @@ After=network.target httpd.service nano_node.service
 User=canoed
 WorkingDirectory=/home/canoed/canoed
 ExecStart=/home/canoed/canoed/canoed
-LimitNOFILE=500000
+LimitNOFILE=65536
 KillMode=mixed
 KillSignal=SIGTERM
 Restart=always
