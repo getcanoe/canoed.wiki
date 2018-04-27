@@ -327,6 +327,14 @@ check program rai_rpc with path "/home/canoed/check-rai.sh"
   if status > 0 then restart
 ```
 
+Then enable them:
+
+```
+sudo ln -s /etc/monit/conf-available/postgresql /etc/monit/conf-enabled/
+sudo ln -s /etc/monit/conf-available/nginx /etc/monit/conf-enabled/
+sudo ln -s /etc/monit/conf-available/rai_node /etc/monit/conf-enabled/
+```
+
 Create `/home/canoe/check-rai.sh`:
 ```
 #!/bin/sh
@@ -454,4 +462,15 @@ set httpd port 2812 and
 ```
 sudo systemctl reload monit
 ```
-Check with `sudo monit status` and `sudo monit summary`.
+Check with `sudo monit status` and `sudo monit summary` shows like:
+
+```
+The Monit daemon 5.16 uptime: 23m 
+
+System 'test.getcanoe.io'           Running
+Program 'rai_rpc'                   Status ok
+Process 'postgres'                  Running
+Process 'nginx'                     Running
+File 'nginx_bin'                    Accessible
+File 'nginx_rc'                     Accessible
+```
