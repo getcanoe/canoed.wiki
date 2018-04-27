@@ -4,6 +4,16 @@ This setup is for Canoe version 1.0.0 that relies on Nginx to be proxy in front 
 
 NOTE: If you want for Canoe 0.3.7, you need to have VerneMQ serve WSS publically on port 1884 also. And if you want to serve Ben's wallet (he uses regular TCP right now) you also need the SSL listener added publically on port 1885.
 
+## Linux stuff
+
+According to cryptocode, the rai_node seems to consume a lot of file descriptors on some OS's. His advice is to perform the following sysctl changes to decrease timout for lingering time_wait connections and enable recycling of sockets in that state.
+
+Edit `/etc/sysctl.conf` and then apply with `sudo /sbin/sysctl -p`:
+```
+net.ipv4.tcp_fin_timeout = 20
+net.ipv4.tcp_tw_recycle = 1
+net.ipv4.tcp_tw_reuse = 1
+```
 
 ## Nginx, Redis, Letsencrypt
 First we install a bunch of standard stuff, nginx, redis and letsencrypt.
