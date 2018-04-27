@@ -271,11 +271,9 @@ StandardError=syslog+console
 [Install]
 WantedBy=multi-user.target
 ```
-Do the dance:
+Do the dance to get it running:
 ```
-sudo touch /etc/systemd/system/canoed.service   
-sudo chmod 664 /etc/systemd/system/canoed.service   
-sudo nano /etc/systemd/system/canoed.service
-sudo service canoed start
-sudo systemctl enable canoed
+sudo systemctl daemon-reload
+sudo systemctl enable canoed.service
+sudo systemctl start canoed.service
 ```
