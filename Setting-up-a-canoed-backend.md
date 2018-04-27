@@ -134,9 +134,15 @@ LimitNOFILE=65536
 [Install]
 WantedBy=multi-user.target
 ```
-Now:
+Now add it:
 
-restart vernemq with `service vernemq restart`.
+```
+sudo systemctl daemon-reload
+sudo systemctl enable vernemq.service
+sudo systemctl start vernemq.service
+```
+
+Check status with `sudo systemctl status vernemq`.
 
 ## Nodejs
 ```
