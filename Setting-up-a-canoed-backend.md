@@ -115,7 +115,28 @@ vmq_diversity.postgres.password = secretpassword1
 vmq_diversity.postgres.database = canoe
 ```
 As you can see we use MQTT over WS, and also regular TCP for local use from canoed, and we use auth via postgres diversity plugin, not passwd.
-Now restart vernemq with `service vernemq restart`.
+Now let's run vernemq via systemd, so create `/etc/systemd/system/vernemq.service`:
+```
+[Unit]
+Description=VerneMQ
+After=network.target
+
+[Service]
+WorkingDirectory=/usr/lib/vernemq
+ExecStart=/usr/sbin/vernemq start
+ExecStop=/usr/sbin/vernemq stop
+User=vernemq
+Type=forking
+Restart=always
+RestartSec=45
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
+```
+Now:
+
+restart vernemq with `service vernemq restart`.
 
 ## Nodejs
 ```
