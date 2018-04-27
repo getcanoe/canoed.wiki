@@ -142,7 +142,7 @@ sudo systemctl enable vernemq.service
 sudo systemctl start vernemq.service
 ```
 
-Check status with `sudo systemctl status vernemq`.
+Check status with `sudo systemctl status vernemq`. If you get some problem enabling the service, you may need to run `sudo update-rc.d -f vernemq remove` and do `sudo systemctl disable vernemq.service && sudo systemctl enable vernemq.service`, to get things in order.
 
 ## Nodejs
 ```
