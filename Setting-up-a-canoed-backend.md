@@ -277,3 +277,181 @@ sudo systemctl daemon-reload
 sudo systemctl enable canoed.service
 sudo systemctl start canoed.service
 ```
+
+## Monit
+
+```
+sudo apt-get install monit
+```
+
+Modify `/etc/monit/conf-available/nginx`:
+
+```
+ check process nginx with pidfile /run/nginx.pid
+   group www
+   group nginx
+   start program = "/bin/systemctl start nginx"
+   stop program = "/bin/systemctl stop nginx"
+   if failed port 443 protocol https request "/" then restart
+   if 5 restarts with 5 cycles then timeout
+   depend nginx_bin
+   depend nginx_rc
+
+ check file nginx_bin with path /usr/sbin/nginx
+   group nginx
+   include /etc/monit/templates/rootbin
+
+ check file nginx_rc with path /etc/init.d/nginx
+   group nginx
+   include /etc/monit/templates/rootbin
+```
+
+Modify `/etc/monit/conf-available/postgresql`:
+
+```
+check process postgres with pidfile /var/run/postgresql/9.6-main.pid
+   group database
+   start program = "/bin/systemctl postgresql start"
+   stop  program = "/bin/systemctl postgresql stop"
+   if failed unixsocket /var/run/postgresql/.s.PGSQL.5432 protocol pgsql 
+      then restart
+   if failed host localhost port 5432 protocol pgsql then restart
+```
+Modify `/etc/monit/conf-available/rai_node`:
+
+```
+check program rai_rpc with path "/home/canoed/check-rai.sh"
+  start program = "/home/canoed/start-rai.sh" with timeout 90 seconds
+  stop program = "/bin/systemctl stop rai_node"
+  if 3 restarts within 3 cycles then timeout
+  if status > 0 then restart
+```
+
+Create `/home/canoe/check-rai.sh`:
+```
+#!/bin/sh
+curl --connect-timeout 2 --max-time 5 -s -g -d '{"action":"version" }' '[::1]:7076'
+```
+
+Create `/home/canoe/start-rai.sh`:
+
+```
+#!/bin/sh
+/bin/systemctl start rai_node
+
+JSON='{"action":"version"}'
+
+# Then wait until it responds on RPC
+while true
+do
+    curl --fail --connect-timeout 2 --max-time 5 -s -g -d $JSON '[::1]:7076'
+    if [ $? -ne 0 ]
+    then
+        # curl didn't return 0 - failure
+        echo $i
+        printf '.'
+        sleep 5
+    else
+        break # terminate loop
+    fi
+done
+printf 'node running'
+```
+
+Adjust `/etc/monit/monitrc`:
+
+```
+## Start Monit in the background (run as a daemon):
+
+  set daemon 5            # check services at 2-minute intervals
+
+## Set syslog logging. If you want to log to a standalone log file instead,
+## specify the full path to the log file
+#
+  set logfile /var/log/monit.log
+
+## Set the location of the Monit id file which stores the unique id for the
+## Monit instance. The id is generated and stored on first Monit start. By 
+## default the file is placed in $HOME/.monit.id.
+#
+# set idfile /var/.monit.id
+  set idfile /var/lib/monit/id
+
+## Set the location of the Monit state file which saves monitoring states
+## on each cycle. By default the file is placed in $HOME/.monit.state. If
+## the state file is stored on a persistent filesystem, Monit will recover
+## the monitoring state across reboots. If it is on temporary filesystem, the
+## state will be lost on reboot which may be convenient in some situations.
+#
+  set statefile /var/lib/monit/state
+
+## Set global SSL options (just most common options showed, see manual for
+## full list).
+
+set ssl {
+    verify     : enable, # verify SSL certificates (disabled by default but STRONGLY RECOMMENDED)
+    selfsigned : reject  # allow self signed SSL certificates (reject by default)
+}
+
+## Set the list of mail servers for alert delivery. Multiple servers may be 
+## specified using a comma separator. If the first mail server fails, Monit 
+# will use the second mail server in the list and so on. By default Monit uses 
+# port 25 - it is possible to override this with the PORT option.
+#
+# set mailserver mail.bar.baz,               # primary mailserver
+#                backup.bar.baz port 10025,  # backup mailserver on port 10025
+#                localhost                   # fallback relay
+
+set mailserver mail.getcanoe.io, localhost
+
+## By default Monit will drop alert events if no mail servers are available. 
+## If you want to keep the alerts for later delivery retry, you can use the 
+## EVENTQUEUE statement. The base directory where undelivered alerts will be 
+## stored is specified by the BASEDIR option. You can limit the queue size 
+## by using the SLOTS option (if omitted, the queue is limited by space
+## available in the back end filesystem).
+#
+  set eventqueue
+      basedir /var/lib/monit/events # set the base directory where events will be stored
+      slots 100                     # optionally limit the queue size
+
+## You can set alert recipients whom will receive alerts if/when a 
+## service defined in this file has errors. Alerts may be restricted on 
+## events by using a filter as in the second example below.
+
+set alert alert@getcanoe.io                       # receive all alerts
+
+## Monit has an embedded HTTP interface which can be used to view status of 
+## services monitored and manage services from a web interface. The HTTP 
+## interface is also required if you want to issue Monit commands from the
+## command line, such as 'monit status' or 'monit restart service' The reason
+## for this is that the Monit client uses the HTTP interface to send these
+## commands to a running Monit daemon. See the Monit Wiki if you want to 
+## enable SSL for the HTTP interface. 
+#
+
+set httpd port 2812 and
+    use address localhost  # only accept connection from localhost
+    allow localhost        # allow localhost to connect to the server and
+    allow admin:monit      # require user 'admin' with password 'monit'
+
+###############################################################################
+## Services
+###############################################################################
+##
+## Check general system resources such as load average, cpu and memory
+## usage. Each test specifies a resource, conditions and the action to be
+## performed should a test fail.
+
+  check system $HOST
+    if loadavg (1min) > 4 then alert
+    if loadavg (5min) > 2 then alert
+    if cpu usage > 95% for 10 cycles then alert
+    if memory usage > 75% then alert
+    if swap usage > 25% then alert
+```
+ 
+```
+sudo systemctl reload monit
+```
+Check with `sudo monit status` and `sudo monit summary`.
