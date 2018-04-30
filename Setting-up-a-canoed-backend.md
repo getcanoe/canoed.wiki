@@ -277,7 +277,9 @@ sudo systemctl start canoed.service
 ```
 
 ## Monit
+Monit is used for monitoring and restarting the services if they fail for some reason.
 
+Install monit:
 ```
 sudo apt-get install monit
 ```
@@ -304,7 +306,7 @@ Modify `/etc/monit/conf-available/nginx`:
    include /etc/monit/templates/rootbin
 ```
 
-Modify `/etc/monit/conf-available/postgresql`:
+Create `/etc/monit/conf-available/postgresql`:
 
 ```
 check process postgres with pidfile /var/run/postgresql/9.6-main.pid
@@ -315,7 +317,7 @@ check process postgres with pidfile /var/run/postgresql/9.6-main.pid
       then restart
    if failed host localhost port 5432 protocol pgsql then restart
 ```
-Modify `/etc/monit/conf-available/rai_node`:
+Create `/etc/monit/conf-available/rai_node`:
 
 ```
 check program rai_rpc with path "/home/canoed/check-rai.sh"
@@ -363,13 +365,18 @@ do
 done
 printf 'node running'
 ```
+Make them executable:
+```chmod +x /home/canoe/start-rai.sh
+chmod +x /home/canoed/check-rai.sh
+```
+
 
 Adjust `/etc/monit/monitrc`:
 
 ```
 ## Start Monit in the background (run as a daemon):
 
-  set daemon 5            # check services at 2-minute intervals
+  set daemon 10            # check services at 10-second intervals
 
 ## Set syslog logging. If you want to log to a standalone log file instead,
 ## specify the full path to the log file
@@ -408,7 +415,7 @@ set ssl {
 #                backup.bar.baz port 10025,  # backup mailserver on port 10025
 #                localhost                   # fallback relay
 
-set mailserver mail.getcanoe.io, localhost
+set mailserver mail.getcanoe.io, localhost # change according to our setup
 
 ## By default Monit will drop alert events if no mail servers are available. 
 ## If you want to keep the alerts for later delivery retry, you can use the 
@@ -425,7 +432,7 @@ set mailserver mail.getcanoe.io, localhost
 ## service defined in this file has errors. Alerts may be restricted on 
 ## events by using a filter as in the second example below.
 
-set alert alert@getcanoe.io                       # receive all alerts
+set alert alert@getcanoe.io                       # receive all alerts, change according to your email
 
 ## Monit has an embedded HTTP interface which can be used to view status of 
 ## services monitored and manage services from a web interface. The HTTP 
