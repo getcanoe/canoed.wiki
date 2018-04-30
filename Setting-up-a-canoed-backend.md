@@ -275,7 +275,65 @@ sudo systemctl daemon-reload
 sudo systemctl enable canoed.service
 sudo systemctl start canoed.service
 ```
+# Rateservice
 
+To get infos about currency conversion you need to setup the rateservice.
+Change to the canoed user and go to `/home/canoed`.
+Get the canoed daemon from git: `git clone https://github.com/getcanoe/rateservice.git`
+
+Add conf file `/home/canoed/rateservice/rateservice.conf`
+
+```
+{
+  "logging": {
+    "level": "info"
+  },
+  "debug": false,
+  "mqtt": {
+    "url": "wss://canoe.nifni.net/mqtt",
+    "options": {
+      "clientId": "rateservice",
+      "username": "rateservice",
+      "password": "secretpassword"
+    },
+    "rates": {
+      "topic": "rates",
+      "opts": {
+        "qos": 2,
+        "retain": true
+      }
+    }
+  }
+}
+```
+Run `npm install` to get needed dependencies. Now run `/home/canoed/canoed/addmqttuser rateservice secretpassword rateservice` to create a mqtt user for the rateservice. Change secretpassword to a password of your choice in the config and in this command.
+
+Make a systemd service for it, `/etc/systemd/system/rateservice.service`:
+```
+[Unit]
+Description=Rateservice
+Documentation=https://github.com/getcanoe/rateservice
+After=network.target 
+
+[Service]
+User=canoed
+WorkingDirectory=/home/canoed/rateservice
+ExecStart=/home/canoed/rateservice/rateservice.js
+KillMode=mixed
+KillSignal=SIGTERM
+Restart=always
+RestartSec=2s
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+Do the dance to get it running:
+```
+sudo systemctl daemon-reload
+sudo systemctl enable rateservice.service
+sudo systemctl start rateservice.service
+```
 ## Monit
 Monit is used for monitoring and restarting the services if they fail for some reason.
 
