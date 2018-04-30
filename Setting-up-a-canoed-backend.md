@@ -17,7 +17,7 @@ net.ipv4.tcp_tw_reuse = 1
 
 We also want higher limits for open files, so we edit `/etc/security/limits.conf` and add: 
 ```
-# Raise for both rai_node, canoed and vernemq
+# Raise for both canoed and vernemq users. If another user is running the rai_node add a line for it aswell.
 canoed    -    nofile      65536
 vernemq   -    nofile      65536
 ```
