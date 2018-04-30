@@ -265,8 +265,6 @@ KillSignal=SIGTERM
 Restart=always
 RestartSec=2s
 NoNewPrivileges=yes
-StandardOutput=syslog+console
-StandardError=syslog+console
 
 [Install]
 WantedBy=multi-user.target
