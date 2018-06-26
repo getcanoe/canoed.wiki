@@ -537,3 +537,28 @@ Process 'nginx'                     Running
 File 'nginx_bin'                    Accessible
 File 'nginx_rc'                     Accessible
 ```
+
+## Additional Info
+
+### Logs
+
+Logs of canoed and the rateservice can be checked using journald. To follow the canoed log run:
+```sudo journalctl -f -u canoed.service```
+
+To search for errors run:
+```sudo journalctl -u canoed.service | grep error```
+
+If you want to check the rateservice log just replace `canoed` with `rateservice`.
+
+
+### Redis
+
+Following command shows the amount of accounts that were used with your canoe backend:
+
+```redis-cli scan | wc```
+
+Sometimes it might be needed to reset the sessions stored in redis. You can do that with this command:
+
+```redis-cli flushall```
+Keep in mind that currently running canoes need to be restarted after this.
+
