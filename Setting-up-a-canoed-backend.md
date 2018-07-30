@@ -176,7 +176,7 @@ CREATE EXTENSION pgcrypto;
 Make a user canoed and change to that user. We run both the canoed daemon and the rai_node under this user.
 There are many guides on how to setup a node ([for example this](https://github.com/nanocurrency/raiblocks/wiki/Build-rai_node-samples)). The node has to do a callback to canoed. Change the following lines in `/home/canoed/RaiBlocks/config.json`:
 ```
-        "callback_address": "127.0.0.1",
+        "callback_address": "[::1]",
         "callback_port": "8180",
         "callback_target": "/callback",
 ```
@@ -211,7 +211,8 @@ Add conf file `/home/canoed/canoed/canoed.conf`
   },
   "debug": true,
   "server": {
-    "port": 8180
+    "port": 8180,
+    "host": ""
   },
   "rainode": {
     "host": "[::1]",
